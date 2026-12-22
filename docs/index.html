@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>zkuSMO — Ciferník s 24h grafem počasí pro Samsung Galaxy Watch</title>
+  <meta name="description" content="Vlastní minimalistický WFF v2 ciferník zkuSMO pro Samsung Galaxy Watch (Wear OS 5 & 6) s živým 24h grafem počasí, českým datem, tepem, kroky, baterií a východem/západem Slunce.">
+  <style>
+    :root {
+      --bg: #05070a;
+      --surface: #0c1017;
+      --surface-2: #121822;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f4f4f5;
+      --muted: #9ca3af;
+      --accent: #ffffff;
+      --accent-soft: rgba(255, 255, 255, 0.14);
+      --accent-glow: rgba(255, 255, 255, 0.08);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(900px 520px at 78% 12%, var(--accent-glow), transparent 62%),
+        radial-gradient(700px 440px at 15% 82%, rgba(56, 189, 248, 0.05), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.4s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 7, 10, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 56px;
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      transition: color 0.3s, background 0.3s;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .hero p.lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #05070a;
+      border-color: transparent;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .btn-secondary:hover { border-color: rgba(255, 255, 255, 0.24); }
+
+    .compat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .compat-row span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Watch Showcase */
+    .watch-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .watch-bezel {
+      position: relative;
+      width: min(370px, 86vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      padding: 16px;
+      background:
+        radial-gradient(circle at 30% 25%, #2b303a, #11141a 55%, #07090d 100%);
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.78),
+        0 0 80px var(--accent-glow),
+        inset 0 2px 3px rgba(255, 255, 255, 0.14),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: box-shadow 0.35s ease;
+    }
+    .watch-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #000;
+      box-shadow: inset 0 0 0 2px #000;
+    }
+    .watch-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.35s ease, opacity 0.25s ease;
+    }
+    .watch-screen .tint-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      opacity: 0;
+      transition: opacity 0.3s ease, background 0.3s ease;
+    }
+
+    /* Theme switcher */
+    .theme-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .swatch:hover { color: var(--text); }
+    .swatch.active {
+      background: var(--surface-2);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: var(--text);
+    }
+    .swatch i {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .stage-caption {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .section-head {
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    h2 {
+      font-size: clamp(1.5rem, 2.8vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .section-sub { color: var(--muted); font-size: 0.96rem; max-width: 600px; }
+
+    /* Feature Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: linear-gradient(180deg, var(--surface) 0%, rgba(12, 16, 23, 0.72) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+    }
+    .card h3 { font-size: 1.04rem; font-weight: 700; margin-bottom: 8px; }
+    .card p { font-size: 0.91rem; color: var(--muted); }
+
+    /* Real Hardware Gallery */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .shot-ring {
+      width: 220px;
+      max-width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      padding: 8px;
+      background: #141820;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+    }
+    .shot-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+    }
+    .shot-card h3 { font-size: 1rem; font-weight: 700; }
+    .shot-card p { font-size: 0.87rem; color: var(--muted); }
+
+    /* Install & Downloads */
+    .install-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .step-list li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      align-items: start;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-list strong { color: var(--text); }
+
+    pre {
+      background: #070a0f;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      color: #d4d4d8;
+      margin-top: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .dl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .dl-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .dl-item:hover { border-color: rgba(255, 255, 255, 0.25); transform: translateY(-1px); }
+    .dl-item strong { display: block; font-size: 0.94rem; }
+    .dl-item span { font-size: 0.82rem; color: var(--muted); }
+    .dl-arrow { font-weight: 800; color: var(--accent); font-size: 1.05rem; }
+
+    /* Slots table */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .slot-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 0.9rem;
+    }
+    .slot-pill span { color: var(--muted); font-size: 0.84rem; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 46px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    footer a:hover { color: var(--text); }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 38px; text-align: center; }
+      .hero p.lead { margin-left: auto; margin-right: auto; }
+      .cta-row, .compat-row { justify-content: center; }
+      .grid-3, .gallery, .install-grid, .slots-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-dot"></span>
+        <span>zkuSMO</span>
+        <span class="badge">v2.3 · WFF v2</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#funkce">Funkce</a>
+        <a href="#nahledy">Z hodinek</a>
+        <a href="#sloty">Komplikace</a>
+        <a href="#instalace">Instalace</a>
+        <a href="https://github.com/stanislavkaska/cifernik" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">● Watch Face Format v2 · Wear OS 5 &amp; 6</div>
+        <h1>Přehledný ciferník s živým 24h grafem počasí</h1>
+        <p class="lead">
+          Vlastní ciferník <strong>zkuSMO</strong> navržený přímo pro <strong>Samsung Galaxy Watch6 Classic</strong> a <strong>Galaxy Watch8</strong>. Čistý AMOLED černý design od kraje ke kraji, český kalendář, 24h předpověď teploty a srážek z Open-Meteo a 5 barevných motivů přímo v Galaxy Wearable.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#instalace">Stáhnout APK (v2.3)</a>
+          <a class="btn btn-secondary" href="https://github.com/stanislavkaska/cifernik" target="_blank" rel="noopener">Zdrojový kód na GitHubu</a>
+        </div>
+        <div class="compat-row">
+          <span>✓ Galaxy Watch6 Classic</span>
+          <span>✓ Galaxy Watch8</span>
+          <span>✓ Bez API klíče (Open-Meteo)</span>
+          <span>✓ Nativní Galaxy Wearable</span>
+        </div>
+      </div>
+
+      <div class="watch-stage">
+        <div class="watch-bezel">
+          <div class="watch-screen">
+            <img id="heroWatchImg" src="images/watch-white.png" alt="Živý otisk ciferníku zkuSMO ze Samsung Galaxy Watch6 Classic">
+          </div>
+        </div>
+        <div class="theme-bar" role="tablist" aria-label="Náhled motivů">
+          <button class="swatch active" data-theme="white" data-accent="#ffffff" data-img="images/watch-white.png" data-caption="Reálný otisk z Galaxy Watch6 Classic — motiv Čistě bílá (monochrom)">
+            <i style="background:#ffffff"></i> Bílá
+          </button>
+          <button class="swatch" data-theme="green" data-accent="#22c55e" data-img="images/watch-green.png" data-caption="Reálný otisk z Galaxy Watch6 Classic — motiv Zelená (včetně 24h grafu)">
+            <i style="background:#22c55e"></i> Zelená
+          </button>
+          <button class="swatch" data-theme="dnd" data-accent="#38bdf8" data-img="images/watch-dnd.png" data-caption="Reálný otisk s aktivním režimem Nerušit (12h) a přehrávačem hudby (6h) bez překryvů">
+            <i style="background:#38bdf8"></i> Nerušit + Hudba
+          </button>
+        </div>
+        <p id="stageCaption" class="stage-caption">Reálný otisk z Galaxy Watch6 Classic — motiv Čistě bílá (monochrom)</p>
+      </div>
+    </section>
+
+    <section id="funkce">
+      <div class="section-head">
+        <div>
+          <h2>Navrženo pro každodenní čitelnost na ruce</h2>
+          <p class="section-sub">Každý pixel od 12. do 6. hodiny byl odladěn přímo na reálném displeji hodinek.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-icon">📈</div>
+          <h3>Živý 24h graf počasí</h3>
+          <p>Křivka teploty ve °C s podbarvením, oddělené sloupce deště a šrafovaného sněhu, čára mrazu 0 °C a srozumitelný český souhrn srážek.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">🎨</div>
+          <h3>5 sjednocených motivů</h3>
+          <p>Čistě bílá, Zelená, Modrá, Malinová a Zlatá. Jediným klepnutím v Galaxy Wearable se přebarví okraje, tep, sekundy i celý 24h graf, zatímco hlavní datum a čas zůstanou bílé.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">🇨🇿</div>
+          <h3>Česká typografie</h3>
+          <p>Malý název dne v týdnu a rok vycentrované na střed výšky většího data (<code>úterý 22. 12. 2026</code>), 24h formát času a 50% sekundy s vycentrovanými dvojtečkami.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">☀️</div>
+          <h3>Offline Slunce i GPS poloha</h3>
+          <p>Východ a západ Slunce (<code>☼↑07:54 ↓16:08</code>) se počítá lokálně bez internetu. Počasí bere GPS polohu s automatickou zálohou na zvolené české město.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">🔕</div>
+          <h3>Prostor pro systémové ikony</h3>
+          <p>Volná mezera na 12. hodině pro ikonu Nerušit / odpojení i na 6. hodině pro aktivní přehrávač hudby nebo trénink — nic se nepřekrývá.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">🔋</div>
+          <h3>Úsporný WFF v2 + AOD</h3>
+          <p>Čistě deklarativní Watch Face Format v2 bez běžícího kódu na pozadí a centrovaný úsporný Always-On Display s datem, časem, baterií a kroky.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="nahledy">
+      <div class="section-head">
+        <div>
+          <h2>Skutečné snímky z hodinek</h2>
+          <p class="section-sub">Žádné rendery — přímé otisky obrazovky pořízené z Galaxy Watch6 Classic.</p>
+        </div>
+      </div>
+      <div class="gallery">
+        <div class="shot-card">
+          <div class="shot-ring">
+            <img src="images/watch-white.png" alt="Ciferník zkuSMO v bílém monochrom motivu">
+          </div>
+          <h3>Čistě bílá (monochrom)</h3>
+          <p>Maximální kontrast na AMOLED displeji, kompletně bez barevných rušivých prvků.</p>
+        </div>
+        <div class="shot-card">
+          <div class="shot-ring">
+            <img src="images/watch-green.png" alt="Ciferník zkuSMO v zeleném motivu">
+          </div>
+          <h3>Barevný motiv (Zelená)</h3>
+          <p>Jednotné přebarvení všech okrajů, tepu, sekund i 24h grafu při zachování bílého času a data.</p>
+        </div>
+        <div class="shot-card">
+          <div class="shot-ring">
+            <img src="images/watch-dnd.png" alt="Ciferník zkuSMO s režimem Nerušit a přehrávačem">
+          </div>
+          <h3>Režim Nerušit &amp; hudba</h3>
+          <p>Ověřeno se zapnutou ikonou Nerušit nahoře i přehrávačem dole současně — čisté mezery bez překryvů.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sloty">
+      <div class="section-head">
+        <div>
+          <h2>6 přizpůsobitelných slotů v Galaxy Wearable</h2>
+          <p class="section-sub">Každý slot lze kdykoli změnit na libovolnou jinou komplikaci v hodinkách nebo telefonu.</p>
+        </div>
+      </div>
+      <div class="slots-grid">
+        <div class="slot-pill"><strong>1. Horní levý okraj</strong><span>Kroky — ikona, počet a oblouk</span></div>
+        <div class="slot-pill"><strong>2. Horní pravý okraj</strong><span>Baterie — 11 dílků, procenta a ikona</span></div>
+        <div class="slot-pill"><strong>3. Horní střed</strong><span>Tep srdce (živé měření)</span></div>
+        <div class="slot-pill"><strong>4. Spodní levý okraj</strong><span>Počasí dnes, pocitová a zítřek</span></div>
+        <div class="slot-pill"><strong>5. Spodní pravý okraj</strong><span>Východ a západ Slunce (↑ / ↓)</span></div>
+        <div class="slot-pill"><strong>6. Spodní střed</strong><span>24h graf teploty a srážek (Open-Meteo)</span></div>
+      </div>
+    </section>
+
+    <section id="instalace">
+      <div class="section-head">
+        <div>
+          <h2>Stažení a instalace do hodinek</h2>
+          <p class="section-sub">Pro plnou funkci se instalují dva malé balíčky — doprovodný poskytovatel 24h grafu a samotný ciferník.</p>
+        </div>
+      </div>
+      <div class="install-grid">
+        <div class="card">
+          <h3>Hotové balíčky (v2.3)</h3>
+          <p style="margin-top:6px; font-size:0.9rem; color:var(--muted);">Podepsané APK připravené pro přímé nahrání přes Wi-Fi ADB na Watch6 Classic i Watch8.</p>
+          <div class="dl-list">
+            <a class="dl-item" href="https://github.com/stanislavkaska/cifernik/raw/main/hotove-apk/1-pocasi-graf.apk">
+              <div>
+                <strong>1-pocasi-graf.apk</strong>
+                <span>Doprovodná služba — 24h graf, počasí na okraji a Slunce</span>
+              </div>
+              <span class="dl-arrow">↓</span>
+            </a>
+            <a class="dl-item" href="https://github.com/stanislavkaska/cifernik/raw/main/hotove-apk/2-cifernik-zkuSMO.apk">
+              <div>
+                <strong>2-cifernik-zkuSMO.apk</strong>
+                <span>Ciferník zkuSMO (WFF v2, bez kódu na pozadí)</span>
+              </div>
+              <span class="dl-arrow">↓</span>
+            </a>
+            <a class="dl-item" href="https://github.com/stanislavkaska/cifernik/raw/main/hotove-apk/nahrat-do-hodinek.ps1">
+              <div>
+                <strong>nahrat-do-hodinek.ps1</strong>
+                <span>Interaktivní PowerShell skript pro snadné nahrání přes ADB</span>
+              </div>
+              <span class="dl-arrow">↓</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Postup přes Wi-Fi ADB</h3>
+          <ol class="step-list">
+            <li><span class="step-num">1</span><div>Na hodinkách zapněte <strong>Nastavení → O hodinkách → Informace o softwaru</strong> a 7× klepněte na <em>Verze softwaru</em>.</div></li>
+            <li><span class="step-num">2</span><div>V <strong>Možnosti pro vývojáře</strong> zapněte <strong>Ladění ADB</strong> a <strong>Bezdrátové ladění</strong> (stejná Wi-Fi jako PC).</div></li>
+            <li><span class="step-num">3</span><div>Spárujte a nahrajte oba balíčky (nebo spusťte <code>nahrat-do-hodinek.ps1</code>):</div></li>
+          </ol>
+          <pre>adb pair IP:PAROVACI_PORT KOD
+adb connect IP:PORT
+adb install -r 1-pocasi-graf.apk
+adb install -r 2-cifernik-zkuSMO.apk</pre>
+          <p style="margin-top:12px; font-size:0.84rem; color:var(--muted);">Po dokončení na hodinkách opět vypněte <em>Bezdrátové ladění / ADB</em> pro úsporu baterie.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>zkuSMO · Watch Face Format v2 · Samsung Galaxy Watch</span>
+    <span><a href="https://github.com/stanislavkaska/cifernik" target="_blank" rel="noopener">github.com/stanislavkaska/cifernik</a></span>
+  </footer>
+
+  <script>
+    const buttons = document.querySelectorAll('.swatch');
+    const heroImg = document.getElementById('heroWatchImg');
+    const caption = document.getElementById('stageCaption');
+    const root = document.documentElement;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const accent = btn.dataset.accent;
+        root.style.setProperty('--accent', accent);
+        root.style.setProperty('--accent-glow', accent === '#ffffff' ? 'rgba(255,255,255,0.08)' : accent + '26');
+        root.style.setProperty('--accent-soft', accent === '#ffffff' ? 'rgba(255,255,255,0.12)' : accent + '20');
+        heroImg.src = btn.dataset.img;
+        caption.textContent = btn.dataset.caption;
+      });
+    });
+  </script>
+</body>
+</html>

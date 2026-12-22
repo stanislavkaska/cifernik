@@ -1,5 +1,7 @@
 # zkuSMO — Ciferník pro Samsung Galaxy Watch (Wear OS 5 / 6)
 
+🌐 **Webová prezentace & stažení (GitHub Pages):** https://stanislavkaska.github.io/cifernik/
+
 Vlastní minimalistický digitální ciferník ve formátu **Watch Face Format v2 (WFF v2)** s živým **24hodinovým grafem počasí**, českým datem, tepem, kroky, baterií a východem/západem Slunce. Testováno přímo na **Samsung Galaxy Watch6 Classic** a kompatibilní s **Galaxy Watch8**.
 
 ## Struktura projektu
