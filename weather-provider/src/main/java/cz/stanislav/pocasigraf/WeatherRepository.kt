@@ -116,7 +116,7 @@ object WeatherRepository {
                 connectTimeout = 8000
                 readTimeout = 8000
                 requestMethod = "GET"
-                setRequestProperty("User-Agent", "zkuSMO-WatchFace/2.3")
+                setRequestProperty("User-Agent", "Cifernik24-WatchFace/2.3")
             }
             if (conn.responseCode == 200) {
                 conn.inputStream.bufferedReader().use { it.readText() }

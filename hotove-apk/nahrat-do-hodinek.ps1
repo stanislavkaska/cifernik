@@ -1,4 +1,4 @@
-# Interaktivni instalator ciferniku zkuSMO a 24h grafu pocasi pro Samsung Galaxy Watch (Watch6 Classic / Watch8)
+# Interaktivni instalator Ciferniku 24 a 24h grafu pocasi pro Samsung Galaxy Watch (Watch6 Classic / Watch8)
 $ErrorActionPreference = "Stop"
 
 $adbCmd = Get-Command adb -ErrorAction SilentlyContinue
@@ -13,11 +13,11 @@ if (-not (Test-Path $adb)) {
 
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $apkProvider = Join-Path $dir "1-pocasi-graf.apk"
-$apkWatchface = Join-Path $dir "2-cifernik-zkuSMO.apk"
+$apkWatchface = Join-Path $dir "2-cifernik-24.apk"
 
 Write-Host ""
 Write-Host "==========================================================" -ForegroundColor Green
-Write-Host "  Instalace ciferniku zkuSMO na Samsung Galaxy Watch" -ForegroundColor Green
+Write-Host "  Instalace Ciferniku 24 na Samsung Galaxy Watch" -ForegroundColor Green
 Write-Host "==========================================================" -ForegroundColor Green
 Write-Host ""
 Write-Host "Na hodinkach zapnete: Nastaveni -> Moznosti pro vyvojare -> Ladeni ADB -> Bezdratove ladeni"
@@ -42,12 +42,12 @@ Write-Host "Pripojuji se k hodinkam..." -ForegroundColor Cyan
 Write-Host "1/2 Instaluji 24h Graf pocasi (doprovodna sluzba)..." -ForegroundColor Cyan
 & $adb -s $connAddr install -r $apkProvider
 
-Write-Host "2/2 Instaluji cifernik zkuSMO..." -ForegroundColor Cyan
+Write-Host "2/2 Instaluji Cifernik 24..." -ForegroundColor Cyan
 & $adb -s $connAddr install -r $apkWatchface
 
 Write-Host ""
 Write-Host "HOTOVO! Oba balicky jsou nainstalovane v hodinkach." -ForegroundColor Green
-Write-Host "Ted na hodinkach podrzte prst na ciferniku -> pridejte 'zkuSMO'" -ForegroundColor Green
+Write-Host "Ted na hodinkach podrzte prst na ciferniku -> pridejte 'Cifernik 24'" -ForegroundColor Green
 Write-Host "a v Galaxy Wearable si muzete upravit barvu i vsechny komplikace." -ForegroundColor Green
 Write-Host ""
 Read-Host "Stisknete Enter pro ukonceni"

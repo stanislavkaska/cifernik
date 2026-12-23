@@ -1,6 +1,6 @@
-# zkuSMO — Ciferník pro Samsung Galaxy Watch (Wear OS 5 / 6)
+# Ciferník 24 — Ciferník pro Samsung Galaxy Watch (Wear OS 5 / 6)
 
-🌐 **Webová prezentace & stažení (GitHub Pages):** https://stanislavkaska.github.io/cifernik/
+🌐 **Webová prezentace & stažení:** https://cifernik.zkusmo.cz (GitHub Pages)
 
 Vlastní minimalistický digitální ciferník ve formátu **Watch Face Format v2 (WFF v2)** s živým **24hodinovým grafem počasí**, českým datem, tepem, kroky, baterií a východem/západem Slunce. Testováno přímo na **Samsung Galaxy Watch6 Classic** a kompatibilní s **Galaxy Watch8**.
 
@@ -23,7 +23,7 @@ Vlastní minimalistický digitální ciferník ve formátu **Watch Face Format v
   - `RimWeatherComplicationService` — stručný přehled počasí pro spodní levý okraj.
   - `AstroComplicationService` — offline astronomický výpočet východu a západu Slunce (Meeusovy rovnice).
   - `MainActivity` — minimalistické nastavení polohy (GPS / české město) a tlačítko pro okamžité obnovení dat přímo na hodinkách.
-- **`hotove-apk/`** — připravené podepsané instalační balíčky (`1-pocasi-graf.apk`, `2-cifernik-zkuSMO.apk`) a instalační skript `nahrat-do-hodinek.ps1`.
+- **`hotove-apk/`** — připravené podepsané instalační balíčky (`1-pocasi-graf.apk`, `2-cifernik-24.apk`) a instalační skript `nahrat-do-hodinek.ps1`.
 
 ## Instalace do hodinek (přes Wi-Fi ADB)
 
@@ -32,7 +32,7 @@ Vlastní minimalistický digitální ciferník ve formátu **Watch Face Format v
 3. Spusťte `hotove-apk/nahrat-do-hodinek.ps1` (nebo ručně přes `adb pair` + `adb connect`):
    ```powershell
    adb install -r hotove-apk/1-pocasi-graf.apk
-   adb install -r hotove-apk/2-cifernik-zkuSMO.apk
+   adb install -r hotove-apk/2-cifernik-24.apk
    ```
 4. Po instalaci na hodinkách zase vypněte *Bezdrátové ladění / Ladění ADB*.
 
