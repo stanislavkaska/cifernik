@@ -50,10 +50,13 @@ pre {
   background: #08090c;
   border: 1px solid var(--border-soft);
   border-radius: 12px;
-  padding: 1rem 1.2rem;
-  overflow-x: auto;
+  padding: 1rem 1.15rem;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   color: var(--text-dim);
-  line-height: 1.5;
+  font-size: 0.86rem;
+  line-height: 1.55;
 }
 pre code { background: none; border: 0; padding: 0; color: inherit; }
 
