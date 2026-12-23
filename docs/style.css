@@ -428,12 +428,18 @@ td { color: var(--text-dim); }
 }
 .dl-item:hover { text-decoration: none; border-color: #ffffff; background: var(--bg-card-hover); transform: translateY(-2px); }
 .dl-item strong { display: block; font-family: var(--font-mono); font-size: 0.94rem; color: var(--text-main); margin-bottom: 0.15rem; }
-.dl-item span { display: block; font-size: 0.86rem; color: var(--text-dim); }
+.dl-item > div span { display: block; font-size: 0.86rem; color: var(--text-dim); }
 .dl-arrow {
-  flex: none; width: 36px; height: 36px; border-radius: 10px;
-  display: grid; place-items: center;
+  flex: none; width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
   background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border-soft);
-  color: #ffffff; font-weight: 700; font-size: 1.05rem;
+  color: #ffffff;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.dl-item:hover .dl-arrow {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #050507;
 }
 
 /* ─── Návod: kroky přes celou šířku ───────────────────────────────────────── */
