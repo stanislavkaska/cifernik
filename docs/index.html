@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23050507'/><circle cx='50' cy='50' r='36' fill='none' stroke='%23ffffff' stroke-width='6'/><text x='50' y='47' text-anchor='middle' dominant-baseline='central' fill='%23ffffff' font-family='sans-serif' font-weight='700' font-size='28'>24</text><path d='M26 70 Q40 60 52 68 T74 62' fill='none' stroke='%23a1a1aa' stroke-width='4' stroke-linecap='round'/></svg>">
 </head>
 <body>
@@ -28,7 +28,7 @@
             <path d="M12 7v5l3 2"/>
           </svg>
         </span>
-        <span>Ciferník 24</span>
+        <span class="brand-name">Ciferník 24</span>
         <span class="brand-ver">v2.3 · WFF v2</span>
       </a>
       <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
@@ -184,33 +184,45 @@
       </div>
       <div class="grid-3">
         <article class="card">
-          <div class="icon">📈</div>
-          <h3>Živý 24h graf počasí</h3>
+          <div class="card-head">
+            <div class="icon">📈</div>
+            <h3>Živý 24h graf počasí</h3>
+          </div>
           <p>Hladká křivka teploty ve °C s podbarvením, oddělené sloupce deště a šrafovaného sněhu, čárkovaná čára mrazu 0 °C, označení půlnoci a český souhrn srážek z Open-Meteo bez nutnosti API klíče.</p>
         </article>
         <article class="card">
-          <div class="icon">🎨</div>
-          <h3>5 sjednocených motivů</h3>
+          <div class="card-head">
+            <div class="icon">🎨</div>
+            <h3>5 sjednocených motivů</h3>
+          </div>
           <p>Čistě bílá (monochrom), Zelená, Modrá, Malinová a Zlatá. Doprovodná služba vykresluje graf jako bílý alfa bitmap, takže ho WFF <code>tintColor</code> jedním klepnutím v Galaxy Wearable přebarví zároveň s celým ciferníkem.</p>
         </article>
         <article class="card">
-          <div class="icon">🇨🇿</div>
-          <h3>Česká typografie</h3>
+          <div class="card-head">
+            <div class="icon">🇨🇿</div>
+            <h3>Česká typografie</h3>
+          </div>
           <p>Malý název dne v týdnu a rok vycentrované na střed výšky většího tučného data (<code>úterý 22. 12. 2026</code>), velký 24h čas a volitelné 50% sekundy se svisle vycentrovanými dvojtečkami.</p>
         </article>
         <article class="card">
-          <div class="icon">☀️</div>
-          <h3>Offline Slunce i GPS poloha</h3>
+          <div class="card-head">
+            <div class="icon">☀️</div>
+            <h3>Offline Slunce i GPS poloha</h3>
+          </div>
           <p>Východ a západ Slunce (<code>☼↑07:54 ↓16:08</code>) počítají Meeusovy rovnice přímo v hodinkách bez internetu. Počasí bere GPS polohu se zálohou na vybrané české město (výchozí Tábor) a 35minutovou cache.</p>
         </article>
         <article class="card">
-          <div class="icon">🔕</div>
-          <h3>Místo pro systémové ikony</h3>
+          <div class="card-head">
+            <div class="icon">🔕</div>
+            <h3>Místo pro systémové ikony</h3>
+          </div>
           <p>Na 12. hodině je záměrná mezera (342°–18°) pro stavové ikony Samsungu (Nerušit, odpojení od telefonu) a na 6. hodině pro aktivní přehrávač hudby či běžící trénink — nic se nikdy nepřekrývá.</p>
         </article>
         <article class="card">
-          <div class="icon">🔋</div>
-          <h3>Úsporný WFF v2 + AOD</h3>
+          <div class="card-head">
+            <div class="icon">🔋</div>
+            <h3>Úsporný WFF v2 + AOD</h3>
+          </div>
           <p>Ciferník je čistě deklarativní Watch Face Format v2 (<code>android:hasCode="false"</code>) vykreslovaný přímo systémem Wear OS. V režimu Always-On přepne na centrovaný tenký čas, datum, baterii a kroky.</p>
         </article>
       </div>
