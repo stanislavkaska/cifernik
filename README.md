@@ -49,3 +49,10 @@ gradle :weather-provider:assembleRelease :watchface:assembleRelease
 ```
 
 Poznámka: Z `watchface-release.apk` je potřeba před finálním `zipalign` a `apksigner sign` odstranit prázdný `classes.dex`, protože WFF v2 ciferník deklaruje `android:hasCode="false"`.
+
+## Licence
+
+- Vlastní části projektu jsou zveřejněny pod licencí [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.cs) (viz [`LICENSE`](LICENSE)).
+- Zkompilované knihovny AndroidX a Kotlin v `hotove-apk/1-pocasi-graf.apk` se řídí licencí Apache 2.0 (viz [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt)).
+- Data počasí poskytuje [Open-Meteo](https://open-meteo.com/) pod licencí CC BY 4.0 (nekomerční použití).
+- Neoficiální projekt — není spojen se společnostmi Samsung ani Google.

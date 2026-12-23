@@ -5,10 +5,10 @@ $adbCmd = Get-Command adb -ErrorAction SilentlyContinue
 if ($adbCmd) {
     $adb = $adbCmd.Source
 } else {
-    $adb = "C:\Users\smo\.gemini\antigravity\scratch\android-tools\android-sdk\platform-tools\adb.exe"
+    $adb = Join-Path $env:LOCALAPPDATA "Android\Sdk\platform-tools\adb.exe"
 }
 if (-not (Test-Path $adb)) {
-    throw "Nenalezen nastroj adb. Pridejte Android platform-tools do PATH."
+    throw "Nenalezen nastroj adb. Nainstalujte Android SDK Platform-Tools a pridejte je do PATH."
 }
 
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
